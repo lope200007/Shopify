@@ -420,6 +420,7 @@ Instalados con `npx skills add`, viven en `.agents/skills/` y se enlazan desde
 | `ui-ux-pro-max` | `nextlevelbuilder/ui-ux-pro-max-skill` | Base de datos de diseño consultable desde el terminal: 192 paletas por tipo de producto, 74 parejas de tipografías, 119 reglas de UX, 79 estilos. Python de biblioteca estándar, sin red. Ver abajo. |
 | `taste` | `senlindesign/taste-skill` | Desmonta el diseño de una web ajena y devuelve los valores exactos: colores, escala tipográfica, espaciados, radios. Y el **porqué** de cada elección, no solo el qué. Ver abajo. |
 | `token-saver-claude-code` | `otnc/skills_ai-agent-saving-tech` (MIT) | Gastar menos consumo sin perder calidad: leer solo lo necesario, salidas cortas, no lanzar subagentes sin motivo, y una auditoría de solo lectura (`scripts/audit.mjs`) de CLAUDE.md, MCP y ajustes. Datos de septiembre de 2026. Instalado el 23-11-2026 a petición de Pablo. Ver abajo. |
+| `last30days` | `mvanhorn/last30days-skill` v4.10.0 (MIT) | Qué se está comentando de un tema en los últimos 30 días (Reddit, Hacker News, YouTube, Polymarket, web). Instalado el 16-12-2026 a petición de Pablo para investigar tendencias. **Sin su asistente de configuración.** Ver abajo. |
 
 ### `token-saver-claude-code`: ahorrar consumo sin perder calidad
 
@@ -437,6 +438,32 @@ Pablo pidió el 23-11-2026 «una skill que ahorre consumo». Búsqueda: `token u
 **Lo que no se ha activado:** el propio skill propone añadir su bloque «Token discipline»
 (`assets/always-on.md`) a un CLAUDE.md. No se ha hecho: este CLAUDE.md ya es muy largo, y
 cada línea fija se paga en cada petición.
+
+### `last30days`: tendencias del último mes, con dos cosas apagadas
+
+Commit `736e2ea` (15-12-2026). Copiado sin `assets/`: son 14 MB de imágenes y audio del README que ningún script usa.
+El resto es copia literal (5,9 MB, 207 ficheros).
+
+| Control | Resultado |
+|---|---|
+| Inyección de prompt | Nada. Su `SKILL.md` manda tratar lo que trae de internet como datos, no como órdenes. |
+| Scripts ejecutables | Unas 130.000 líneas de Python más un cliente de X en JavaScript. Sin `eval`, `exec`, `os.system`, `shell=True` ni `pickle`. Sin telemetría. |
+| Salida de red | Solo a las fuentes que consulta: Reddit, Hacker News, YouTube, Polymarket, GitHub, buscadores. Con clave, también a `api.scrapecreators.com`. |
+| Credenciales y pagos | Puede **leer las cookies del navegador** (X y Reddit) si se le da permiso, y su asistente instala programas de terceros con `npx`. TikTok e Instagram piden una clave de ScrapeCreators, un servicio de pago con 10.000 consultas gratis. |
+
+**Cómo se usa aquí:**
+
+- Siempre con `FROM_BROWSER=off`: así no lee cookies.
+- No se ejecuta su `setup` ni su asistente de bienvenida.
+- No se instalan sus ganchos (`--install-hooks`).
+- Cuando lo ejecuta un asistente, exige un plan de búsqueda en JSON (`--plan -`, formato en `references/research-runbook.md`, paso 0.75).
+- `--save-dir` (o `LAST30DAYS_MEMORY_DIR`) va al scratchpad.
+
+**Probado el 16-12-2026 en este contenedor:**
+
+- `--diagnose` funciona. Sin claves, las fuentes disponibles son Reddit, Hacker News, Polymarket, GitHub y la búsqueda web.
+- YouTube necesita `yt-dlp`, que no está instalado.
+- Una búsqueda real terminó bien, pero Reddit rechazó la conexión («403 Blocked») y no salió nada útil. No se ha aislado si bloquea Reddit o la red del contenedor. En el ordenador de Pablo debería ir mejor.
 
 ### `taste`: lo que yo hacía a mano, hecho bien
 

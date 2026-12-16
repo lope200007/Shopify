@@ -24,3 +24,8 @@ __pycache__/
 *.pyc
 .cj-pid-por-vid.json
 .claude/settings.local.json
+
+# last30days: no va en git (el detector de claves da una falsa alarma en su codigo).
+# Se reinstala en cada sesion desde su commit auditado: ver CLAUDE.md.
+.agents/skills/last30days/
+.claude/skills/last30days
