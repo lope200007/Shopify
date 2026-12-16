@@ -420,7 +420,7 @@ Instalados con `npx skills add`, viven en `.agents/skills/` y se enlazan desde
 | `ui-ux-pro-max` | `nextlevelbuilder/ui-ux-pro-max-skill` | Base de datos de diseño consultable desde el terminal: 192 paletas por tipo de producto, 74 parejas de tipografías, 119 reglas de UX, 79 estilos. Python de biblioteca estándar, sin red. Ver abajo. |
 | `taste` | `senlindesign/taste-skill` | Desmonta el diseño de una web ajena y devuelve los valores exactos: colores, escala tipográfica, espaciados, radios. Y el **porqué** de cada elección, no solo el qué. Ver abajo. |
 | `token-saver-claude-code` | `otnc/skills_ai-agent-saving-tech` (MIT) | Gastar menos consumo sin perder calidad: leer solo lo necesario, salidas cortas, no lanzar subagentes sin motivo, y una auditoría de solo lectura (`scripts/audit.mjs`) de CLAUDE.md, MCP y ajustes. Datos de septiembre de 2026. Instalado el 23-11-2026 a petición de Pablo. Ver abajo. |
-| `last30days` | `mvanhorn/last30days-skill` v4.10.0 (MIT) | Qué se está comentando de un tema en los últimos 30 días (Reddit, Hacker News, YouTube, Polymarket, web). Instalado el 16-12-2026 a petición de Pablo para investigar tendencias. **Sin su asistente de configuración.** Ver abajo. |
+| `last30days` | `mvanhorn/last30days-skill` v4.10.0 (MIT) | Qué se está comentando de un tema en los últimos 30 días (Reddit, Hacker News, YouTube, Polymarket, web). Instalado el 16-12-2026 a petición de Pablo para investigar tendencias. **Sin su asistente de configuración. No está en git: se reinstala en cada sesión.** Ver abajo. |
 
 ### `token-saver-claude-code`: ahorrar consumo sin perder calidad
 
@@ -443,6 +443,20 @@ cada línea fija se paga en cada petición.
 
 Commit `736e2ea` (15-12-2026). Copiado sin `assets/`: son 14 MB de imágenes y audio del README que ningún script usa.
 El resto es copia literal (5,9 MB, 207 ficheros).
+
+**No está en git, y es a propósito.** El detector de claves da una falsa alarma en `scripts/lib/brightdata.py`, línea 49. Lo que marca es el nombre de una variable de entorno, no un valor.
+No se puede quitar solo ese fichero, porque `pipeline.py` lo carga al arrancar. Por la regla de no debilitar el detector, se deja fuera la skill entera (está en `.gitignore`).
+Se reinstala desde el commit auditado, nunca desde la última versión, que nadie ha revisado:
+
+```bash
+Q=/home/user/cuarentena/last30days-skill
+git clone -q https://github.com/mvanhorn/last30days-skill "$Q"
+git -C "$Q" checkout -q 736e2ea715d52645f14542f448980166d49d5a05
+mkdir -p .agents/skills/last30days
+(cd "$Q/skills/last30days" && tar --exclude=./assets -cf - .) | tar -xf - -C .agents/skills/last30days
+cp "$Q/LICENSE" .agents/skills/last30days/
+ln -sfn ../../.agents/skills/last30days .claude/skills/last30days
+```
 
 | Control | Resultado |
 |---|---|
